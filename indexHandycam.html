@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier de projet — Handycam</title>
+<style>
+:root{
+  --walnut:#3E2B20; --ink:#1F1B18; --wood:#C27C3E; --wood-l:#F6E9DB; --steel:#2F6F73; --steel-l:#E3EFEF;
+  --grey:#7D8A92; --line:#E2D9CF; --paper:#FBF8F4; --red:#C8452F; --green:#4F7F4E; --gold:#E3A93B;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Cambria,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Calibri,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);color:var(--walnut);line-height:1.15}
+
+/* ---------- barre du haut ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--walnut);color:#fff}
+.top .brand{font-family:var(--serif);font-size:20px;font-weight:700;margin-right:auto;display:flex;align-items:center;gap:10px}
+.top .brand small{font-family:var(--sans);font-weight:400;font-size:13px;opacity:.75}
+.btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;cursor:pointer;background:#fff;color:var(--walnut);font-weight:600;font-size:14px}
+.btn:hover{filter:brightness(.95)}
+.btn.primary{background:var(--wood);color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.btn.small{padding:5px 10px;font-size:13px;font-weight:600}
+.btn.line{background:#fff;border-color:var(--line);color:var(--walnut)}
+.btn.danger{background:#fff;border-color:var(--line);color:var(--red)}
+.status{font-size:13px;opacity:.8;min-width:130px;text-align:right}
+
+/* ---------- mise en page ---------- */
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 56px)}
+nav.side{border-right:1px solid var(--line);background:#fff;padding:18px 12px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+nav.side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px}
+nav.side a:hover{background:var(--wood-l)}
+nav.side a.on{background:var(--walnut);color:#fff}
+nav.side .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--wood);color:#fff;font-weight:700;font-size:13px}
+nav.side a.on .num{background:#fff;color:var(--walnut)}
+nav.side .bar{flex:1}
+nav.side .pct{font-size:12px;color:var(--grey)}
+nav.side a.on .pct{color:#E8DCCF}
+.prog{height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--green)}
+nav.side .sep{margin:16px 10px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--grey)}
+main{padding:28px 36px 80px;max-width:1050px}
+section.sec{display:none}
+section.sec.on{display:block}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sec-head .big{font-family:var(--serif);font-size:44px;color:var(--wood);font-weight:700}
+.sec-head h1{margin:0;font-size:32px}
+.intro{background:var(--steel-l);border-radius:10px;padding:14px 18px;margin:12px 0 22px;color:#173B3D}
+.intro b{color:var(--steel)}
+.field{margin:0 0 22px}
+.field > label, .field > .lab{display:block;font-weight:700;color:var(--walnut);margin-bottom:6px}
+.field .hint{font-size:13px;color:var(--grey);margin:-2px 0 8px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--wood);outline-offset:-1px;border-color:var(--wood)}
+textarea{resize:vertical;min-height:90px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* tableaux éditables */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl th{background:var(--steel);color:#fff;text-align:left;font-size:13px;font-weight:600;padding:8px 8px}
+.tbl td{border-top:1px solid var(--line);padding:5px;vertical-align:top}
+.tbl td input,.tbl td select,.tbl td textarea{border:1px solid transparent;border-radius:6px;padding:6px 7px;min-height:0}
+.tbl td textarea{min-height:38px;height:38px}
+.tbl td input:hover,.tbl td textarea:hover,.tbl td select:hover{border-color:var(--line)}
+.tbl td.x{width:34px;text-align:center}
+.del{border:none;background:none;color:var(--grey);cursor:pointer;font-size:18px;line-height:1;padding:6px}
+.del:hover{color:var(--red)}
+.add{margin-top:8px}
+.tbl tfoot td{background:var(--wood-l);font-weight:700;padding:8px}
+
+/* cartes */
+.cards{display:grid;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
+.card .del{position:absolute;top:8px;right:8px}
+.card .cgrid{display:grid;grid-template-columns:220px 1fr;gap:16px}
+.card .field{margin-bottom:12px}
+.card .field > label{font-size:14px}
+
+/* images */
+.drop{border:2px dashed var(--line);border-radius:10px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--grey);font-size:13px;cursor:pointer;background:var(--paper);overflow:hidden;position:relative}
+.drop:hover,.drop.over{border-color:var(--wood);color:var(--wood)}
+.drop img{width:100%;height:100%;object-fit:contain;display:block;max-height:240px}
+.drop .rm{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:2px 6px;cursor:pointer;color:var(--red)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.gitem{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;position:relative}
+.gitem img{width:100%;height:160px;object-fit:contain;background:var(--paper);border-radius:6px;display:block}
+.gitem input{margin-top:6px;font-size:14px}
+.gitem .del{position:absolute;top:4px;right:4px;background:#fff;border-radius:6px}
+.gadd{border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;min-height:200px;color:var(--grey);cursor:pointer;text-align:center;padding:10px;font-size:14px}
+.gadd:hover,.gadd.over{border-color:var(--wood);color:var(--wood)}
+
+/* calculateurs */
+.calc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:22px}
+.calc h3{margin:0 0 4px;font-size:21px}
+.calc .formula{font-family:var(--serif);color:var(--steel);margin:0 0 12px}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.res{background:var(--wood-l);border-radius:10px;padding:10px 12px}
+.res b{display:block;font-size:22px;font-family:var(--serif);color:var(--walnut)}
+.res span{font-size:12.5px;color:#6b5a4c}
+.res.ok{background:#E4EFE3}.res.ok b{color:var(--green)}
+.res.bad{background:#F8E1DC}.res.bad b{color:var(--red)}
+.steps{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:var(--paper);border-radius:8px;padding:10px 12px;margin-top:12px;white-space:pre-wrap;color:#4a3b30}
+
+/* auto-évaluation */
+.check{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 0;margin-bottom:22px}
+.check h3{margin:12px 18px 4px;font-size:20px}
+.check li{list-style:none;display:flex;gap:10px;padding:7px 18px;border-top:1px solid var(--line);font-size:15px;align-items:flex-start}
+.check ul{margin:8px 0 0;padding:0}
+.check .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--line)}
+.check .ok .ic{background:var(--green)}
+.check .man .ic{background:var(--gold)}
+.check code{font-size:12px;color:var(--grey);font-family:var(--sans);font-weight:700;min-width:34px}
+.check .score{margin-left:auto;font-weight:700;color:var(--steel)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--walnut);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.warn{background:#F8E1DC;color:#7a2a1c;border-radius:10px;padding:10px 14px;margin-bottom:16px;display:none}
+.warn.on{display:block}
+
+/* ---------- version imprimable ---------- */
+#print{display:none}
+@media (max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:static;height:auto}.row2,.row3,.card .cgrid{grid-template-columns:1fr}main{padding:20px}}
+
+@page{size:A4;margin:16mm 15mm 18mm}
+@page{@bottom-right{content:counter(page) " / " counter(pages);font-family:Calibri,Arial,sans-serif;font-size:9pt;color:#7D8A92}}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .top,.layout,.toast{display:none!important}
+  #print{display:block}
+  .p-page{break-after:page}
+  .p-sec{break-before:page}
+  .p-sec:first-of-type{break-before:auto}
+}
+#print{font-family:Calibri,var(--sans);color:var(--ink);font-size:10.5pt;line-height:1.4}
+#print h1{font-size:22pt;margin:0 0 4mm;border-bottom:2px solid var(--wood);padding-bottom:2mm}
+#print h1 .n{color:var(--wood);margin-right:3mm}
+#print h2{font-size:13.5pt;margin:6mm 0 2mm;color:var(--steel)}
+#print h3{font-size:11.5pt;margin:4mm 0 1.5mm}
+#print p{margin:0 0 2mm}
+#print .ptbl{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:9.5pt;break-inside:auto}
+#print .ptbl th{background:var(--steel);color:#fff;text-align:left;padding:1.5mm 2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .ptbl td{border-bottom:.3mm solid var(--line);padding:1.5mm 2mm;vertical-align:top}
+#print .ptbl tr{break-inside:avoid}
+#print figure{margin:0;break-inside:avoid;text-align:center}
+#print figure img{max-width:100%;max-height:95mm;object-fit:contain}
+#print figcaption{font-size:9pt;color:#5d5149;margin-top:1mm;font-style:italic}
+#print .pgal{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:2mm 0 4mm}
+#print .pgal.one{grid-template-columns:1fr}
+#print .pcard{border:.3mm solid var(--line);border-radius:2mm;padding:3mm 4mm;margin:0 0 4mm;break-inside:avoid;display:grid;grid-template-columns:60mm 1fr;gap:5mm}
+#print .pcard.noimg{grid-template-columns:1fr}
+#print .pcard img{width:100%;max-height:55mm;object-fit:contain}
+#print .pcard h3{margin-top:0}
+#print .lbl{font-weight:700;color:var(--walnut)}
+#print .box{background:var(--wood-l);border-radius:2mm;padding:3mm 4mm;margin:2mm 0 4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+#print .empty{color:#a08f80;font-style:italic}
+#print .cover{height:255mm;display:flex;flex-direction:column}
+#print .cover .k{font-size:11pt;letter-spacing:.12em;text-transform:uppercase;color:var(--wood);font-weight:700}
+#print .cover .t{font-family:var(--serif);font-size:38pt;color:var(--walnut);font-weight:700;margin:4mm 0 2mm;line-height:1.05}
+#print .cover .s{font-size:16pt;color:var(--steel);margin-bottom:8mm}
+#print .cover .img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#print .cover .img img{max-width:100%;max-height:140mm;object-fit:contain}
+#print .cover .who{border-top:2px solid var(--wood);padding-top:4mm;display:flex;justify-content:space-between;gap:8mm;font-size:11pt}
+#print .toc{margin-top:4mm}
+#print .toc div{display:flex;gap:4mm;padding:1.6mm 0;border-bottom:.3mm solid var(--line);font-size:11.5pt}
+#print .toc b{color:var(--wood);width:8mm}
+#print .best{background:#E4EFE3;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Dossier Handycam <small>DNMADe Objet — outil de rendu de groupe</small></div>
+  <span class="status" id="status">—</span>
+  <button class="btn ghost" id="bNew" title="Vider le dossier">Nouveau</button>
+  <button class="btn ghost" id="bOpen" title="Ouvrir un fichier .json enregistré">Ouvrir…</button>
+  <button class="btn" id="bSave" title="Télécharger le dossier (.json) pour le reprendre plus tard">Enregistrer</button>
+  <button class="btn primary" id="bPrint" title="Imprimer ou enregistrer en PDF">Générer le PDF</button>
+  <input type="file" id="fOpen" accept=".json,application/json" hidden>
+</header>
+
+<div class="layout">
+  <nav class="side" id="nav"></nav>
+  <main id="main">
+    <div class="warn" id="warn"></div>
+  </main>
+</div>
+
+<div id="print"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   Dossier de projet Handycam — fichier autonome, fonctionne hors ligne.
+   Les données restent dans le navigateur (sauvegarde automatique) et peuvent
+   être enregistrées dans un fichier .json à échanger entre membres du groupe.
+   ========================================================================= */
+const KEY = "handycam-dossier-v1";
+const G = 9.81;
+
+/* ---------- critères (identiques à la grille d'évaluation) ---------- */
+const CRITERIA = [
+  {id:"R1", c:"R", t:"Au moins 3 sources citées", f:s=>s.recherche.sources.filter(x=>x.titre).length>=3},
+  {id:"R2", c:"R", t:"Chaque source indique auteur (ou organisation) et date", f:s=>{const l=s.recherche.sources.filter(x=>x.titre);return l.length>0&&l.every(x=>x.auteur&&x.date)}},
+  {id:"R3", c:"R", t:"Sources de types variés (au moins 2 types)", f:s=>new Set(s.recherche.sources.filter(x=>x.titre).map(x=>x.type)).size>=2},
+  {id:"R4", c:"R", t:"Lien ou référence permettant de retrouver chaque source", f:s=>{const l=s.recherche.sources.filter(x=>x.titre);return l.length>0&&l.every(x=>x.lien)}},
+  {id:"R5", c:"R", t:"Au moins 2 produits existants analysés", f:s=>s.recherche.bench.filter(x=>x.nom).length>=2},
+  {id:"R6", c:"R", t:"Chaque produit existant est illustré (image ou croquis)", f:s=>{const l=s.recherche.bench.filter(x=>x.nom);return l.length>0&&l.every(x=>x.img)}},
+  {id:"R7", c:"R", t:"Points forts et points faibles identifiés pour chaque produit", f:s=>{const l=s.recherche.bench.filter(x=>x.nom);return l.length>0&&l.every(x=>x.forts&&x.faibles)}},
+  {id:"R8", c:"R", t:"Synthèse de la recherche rédigée", f:s=>len(s.recherche.synthese)>=250},
+  {id:"A1", c:"A", t:"Problématique formulée", f:s=>len(s.analyse.probleme)>=30},
+  {id:"A2", c:"A", t:"Utilisateur et contexte d'usage décrits", f:s=>len(s.analyse.usage)>=80},
+  {id:"A3", c:"A", t:"Cahier des charges d'au moins 4 fonctions", f:s=>s.analyse.cdc.filter(x=>x.fonction&&x.critere).length>=4},
+  {id:"A4", c:"A", t:"Niveaux chiffrés pour au moins 2 fonctions", f:s=>s.analyse.cdc.filter(x=>/\d/.test(x.niveau||"")).length>=2},
+  {id:"A5", c:"A", t:"Masses des composants estimées ou pesées", f:s=>s.physique.composants.filter(x=>num(x.masse)>0).length>=3},
+  {id:"A6", c:"A", t:"Position du centre de gravité calculée", f:s=>calcG(s).ok},
+  {id:"A7", c:"A", t:"G comparé au pivot, type d'équilibre justifié", f:s=>calcG(s).hasPivot&&len(s.physique.explication)>=120},
+  {id:"A8", c:"A", t:"Équilibrage par les moments calculé", f:s=>calcM(s).ok},
+  {id:"A9", c:"A", t:"Au moins 2 schémas annotés (forces, G, pivot)", f:s=>s.physique.schemas.length>=2},
+  {id:"A10",c:"A", t:"Vocabulaire scientifique et unités correctement employés", man:true},
+  {id:"A11",c:"A", t:"Au moins 2 pistes de conception présentées", f:s=>s.pistes.items.filter(x=>x.titre&&(x.img||len(x.description)>40)).length>=2},
+  {id:"A12",c:"A", t:"Choix justifié par des critères (grille de décision)", f:s=>s.choix.criteres.filter(x=>x.nom).length>=3&&len(s.choix.justification)>=120},
+  {id:"S1", c:"S", t:"Nomenclature complète (matériau, dimensions, quantité)", f:s=>{const l=s.realisation.nomenclature.filter(x=>x.piece);return l.length>=4&&l.every(x=>x.materiau&&x.dimensions&&x.quantite)}},
+  {id:"S2", c:"S", t:"Étapes de fabrication illustrées par des photos", f:s=>s.realisation.etapes.filter(x=>x.img).length>=2},
+  {id:"S3", c:"S", t:"Au moins 2 essais décrits avec leur protocole", f:s=>s.essais.tests.filter(x=>x.nom&&len(x.protocole)>=20).length>=2},
+  {id:"S4", c:"S", t:"Résultats d'essais mesurés", f:s=>s.essais.tests.filter(x=>/\d/.test(x.mesure||"")).length>=2||dropAvg(s)>0},
+  {id:"S5", c:"S", t:"Résultats comparés au cahier des charges", f:s=>s.essais.tests.filter(x=>x.attendu&&x.conclusion).length>=2},
+  {id:"S6", c:"S", t:"Bilan : ce qui fonctionne et ce qui ne fonctionne pas", f:s=>len(s.synthese.ok)>=60&&len(s.synthese.ko)>=60},
+  {id:"S7", c:"S", t:"Pistes d'amélioration proposées", f:s=>len(s.synthese.ameliorations)>=80},
+  {id:"S8", c:"S", t:"Lien explicite entre notions de physique et choix de conception", f:s=>len(s.synthese.notions)>=150},
+  {id:"S9", c:"S", t:"Répartition du travail dans le groupe indiquée", f:s=>s.synthese.repartition.filter(x=>x.membre&&x.taches).length>=2},
+  {id:"S10",c:"S", t:"Document clair, structuré, sans fautes gênantes", man:true},
+];
+const COMP = {R:"Recherche documentaire", A:"Analyse", S:"Synthèse"};
+
+/* ---------- modèle de données ---------- */
+function blank(){
+  return {
+    v:1,
+    garde:{projet:"Handycam", concept:"", groupe:"", classe:"DNMADe Objet — 2e année", date:"", membres:[{nom:""},{nom:""}], img:"", legende:""},
+    recherche:{sources:[{},{},{}].map(()=>({type:"Site web",titre:"",auteur:"",date:"",lien:"",apport:""})),
+      bench:[{nom:"",img:"",principe:"",forts:"",faibles:""},{nom:"",img:"",principe:"",forts:"",faibles:""}], synthese:""},
+    analyse:{probleme:"", usage:"", cdc:[0,1,2,3].map(()=>({fonction:"",critere:"",niveau:""}))},
+    physique:{composants:[
+        {nom:"Smartphone",masse:"",pos:""},{nom:"Plateau + pince",masse:"",pos:""},{nom:"Tige filetée",masse:"",pos:""},{nom:"Lest (écrous)",masse:"",pos:""}],
+      pivot:"", mPhone:"", dPhone:"", mNut:"5", dNut:"", explication:"", schemas:[]},
+    pistes:{items:[{titre:"",img:"",description:"",avantages:"",inconvenients:""},{titre:"",img:"",description:"",avantages:"",inconvenients:""}]},
+    choix:{criteres:[{nom:"Stabilité de l'image",poids:"3",notes:[]},{nom:"Facilité de fabrication",poids:"2",notes:[]},{nom:"Ergonomie / prise en main",poids:"2",notes:[]}], justification:""},
+    realisation:{nomenclature:[0,1,2,3].map(()=>({piece:"",materiau:"",dimensions:"",quantite:"",masse:""})), etapes:[{titre:"",img:"",texte:""},{titre:"",img:"",texte:""}]},
+    essais:{tests:[{nom:"Temps de chute",protocole:"",attendu:"2 à 3 s",mesure:"",conclusion:""},{nom:"Tenue du smartphone",protocole:"",attendu:"",mesure:"",conclusion:""}],
+      chute:["","",""], photos:[]},
+    synthese:{ok:"", ko:"", ameliorations:"", notions:"", repartition:[{membre:"",taches:""},{membre:"",taches:""}]},
+  };
+}
+let S = blank();
+
+/* ---------- utilitaires ---------- */
+const $ = (q,el=document)=>el.querySelector(q);
+const esc = t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const len = t=>String(t||"").trim().length;
+function num(v){const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)?n:NaN}
+function fmt(n,d=2){return isFinite(n)?n.toLocaleString("fr-FR",{maximumFractionDigits:d,minimumFractionDigits:0}):"—"}
+function getP(path){return path.split(".").reduce((o,k)=>o==null?o:o[k],S)}
+function setP(path,val){const ks=path.split(".");let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+function el(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild}
+function deepMerge(base,src){ // complète un dossier importé avec les champs manquants
+  if(Array.isArray(base))return Array.isArray(src)?src:base;
+  if(base&&typeof base==="object"){const o={...base};if(src&&typeof src==="object")for(const k of Object.keys(src))o[k]=k in base?deepMerge(base[k],src[k]):src[k];return o}
+  return src===undefined?base:src;
+}
+
+/* ---------- calculs ---------- */
+function calcG(s=S){
+  const rows=s.physique.composants.map(r=>({nom:r.nom,m:num(r.masse),x:num(r.pos)})).filter(r=>r.m>0&&isFinite(r.x));
+  const M=rows.reduce((a,r)=>a+r.m,0); // g
+  const xg=M>0?rows.reduce((a,r)=>a+r.m*r.x,0)/M:NaN; // cm
+  const piv=num(s.physique.pivot);
+  const out={rows,M,P:M/1000*G,xg,ok:rows.length>=3&&isFinite(xg),hasPivot:isFinite(piv)};
+  if(out.ok&&out.hasPivot){
+    out.d=piv-xg; // cm, positif = G sous le pivot
+    out.I=rows.reduce((a,r)=>a+(r.m/1000)*Math.pow((r.x-piv)/100,2),0); // kg·m²
+    out.type=Math.abs(out.d)<0.2?"indifférent":out.d>0?"stable":"instable";
+    out.T=out.d>0.05?2*Math.PI*Math.sqrt(out.I/((M/1000)*G*(out.d/100))):NaN;
+  }
+  return out;
+}
+function calcM(s=S){
+  const p=s.physique, m1=num(p.mPhone), d1=num(p.dPhone), mn=num(p.mNut), d2=num(p.dNut);
+  const o={ok:m1>0&&d1>0&&mn>0&&d2>0};
+  if(o.ok){o.F1=m1/1000*G;o.M1=o.F1*d1/100;o.F2=o.M1/(d2/100);o.m2=o.F2/G*1000;o.n=o.m2/mn}
+  return o;
+}
+function dropAvg(s=S){const v=s.essais.chute.map(num).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+
+/* ---------- images : redimensionnées pour garder un fichier léger ---------- */
+function readImage(file){
+  return new Promise((res,rej)=>{
+    if(!file||!/^image\//.test(file.type)){rej(new Error("Ce fichier n'est pas une image."));return}
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();im.onload=()=>{
+      const max=1400,k=Math.min(1,max/Math.max(im.width,im.height));
+      const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+      res(c.toDataURL("image/jpeg",0.82));
+    };im.onerror=()=>rej(new Error("Image illisible."));im.src=fr.result};
+    fr.onerror=()=>rej(fr.error);fr.readAsDataURL(file);
+  });
+}
+function pickFiles(multiple){return new Promise(r=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=!!multiple;i.onchange=()=>r([...i.files]);i.click()})}
+
+/* =========================================================================
+   Description des sections
+   ========================================================================= */
+const SECTIONS = [
+  {id:"garde", n:"0", title:"Page de garde",
+   intro:"Renseignez le groupe et choisissez une <b>photo ou un rendu</b> de votre handycam pour la couverture du PDF.",
+   fields:[
+     {t:"row", items:[{t:"text",k:"garde.projet",l:"Titre du projet"},{t:"text",k:"garde.concept",l:"Nom de votre concept",ph:"ex. : « Pendulo »"}]},
+     {t:"row3", items:[{t:"text",k:"garde.groupe",l:"Nom du groupe"},{t:"text",k:"garde.classe",l:"Classe"},{t:"date",k:"garde.date",l:"Date de rendu"}]},
+     {t:"table",k:"garde.membres",l:"Membres du groupe (2 ou 3)",cols:[{k:"nom",l:"Nom et prénom"}],add:"Ajouter un membre",max:3},
+     {t:"image",k:"garde.img",l:"Image de couverture"},
+     {t:"text",k:"garde.legende",l:"Légende de l'image",ph:"ex. : Prototype final, vue de face"},
+   ]},
+  {id:"recherche", n:"1", title:"Recherche documentaire", comp:"R",
+   intro:"Cherchez comment d'autres ont résolu le problème : stabilisateurs du commerce, réalisations « fait maison », principes physiques. <b>Citez chaque source</b> pour qu'on puisse la retrouver (auteur, date, lien).",
+   fields:[
+     {t:"table",k:"recherche.sources",l:"Sources consultées",hint:"Au moins 3 sources, de types différents.",add:"Ajouter une source",cols:[
+       {k:"type",l:"Type",sel:["Site web","Article","Livre","Vidéo","Brevet","Catalogue fabricant","Entretien","Objet observé"],w:"13%"},
+       {k:"titre",l:"Titre",w:"20%"},{k:"auteur",l:"Auteur / organisation",w:"15%"},{k:"date",l:"Date",w:"9%"},{k:"lien",l:"Lien ou référence",w:"17%"},{k:"apport",l:"Ce que nous en retenons",area:true}]},
+     {t:"cards",k:"recherche.bench",l:"Analyse de produits existants",hint:"Au moins 2 produits : image, principe, points forts, points faibles.",add:"Ajouter un produit",
+      sub:[{t:"text",k:"nom",l:"Nom du produit / de la réalisation"},{t:"area",k:"principe",l:"Principe de fonctionnement",rows:3},
+           {t:"area",k:"forts",l:"Points forts",rows:2},{t:"area",k:"faibles",l:"Points faibles",rows:2}]},
+     {t:"area",k:"recherche.synthese",l:"Synthèse de la recherche",rows:7,hint:"Ce que vous retenez : principes communs, bonnes idées, erreurs à éviter (8 à 12 lignes)."},
+   ]},
+  {id:"analyse", n:"2", title:"Analyse du besoin", comp:"A",
+   intro:"Formulez le problème à résoudre, décrivez l'utilisateur et ses situations de tournage, puis traduisez tout cela en <b>cahier des charges</b> avec des niveaux <b>chiffrés</b> quand c'est possible.",
+   fields:[
+     {t:"area",k:"analyse.probleme",l:"Problématique",rows:3,ph:"Comment … ?"},
+     {t:"area",k:"analyse.usage",l:"Utilisateur et contexte d'usage",rows:5,hint:"Qui filme ? Où ? Quels mouvements (marche, travelling, plan bas) ? Combien de temps ?"},
+     {t:"table",k:"analyse.cdc",l:"Cahier des charges",add:"Ajouter une fonction",cols:[
+       {k:"fonction",l:"Fonction",ph:"ex. : maintenir le smartphone vertical",w:"38%"},{k:"critere",l:"Critère d'appréciation",ph:"ex. : inclinaison au repos",w:"32%"},{k:"niveau",l:"Niveau",ph:"ex. : moins de 5°"}]},
+   ]},
+  {id:"physique", n:"3", title:"Analyse physique", comp:"A",
+   intro:"Utilisez les notions du cours : <b>masse, poids, centre de gravité, moments, inertie, oscillations</b>. Les calculateurs vous aident, mais vous devez <b>expliquer</b> vos résultats et les illustrer par des schémas annotés.",
+   fields:[
+     {t:"calcG"},{t:"calcM"},
+     {t:"area",k:"physique.explication",l:"Explications et interprétation des calculs",rows:7,hint:"Où est G par rapport au pivot ? Quel type d'équilibre ? Comment allez-vous régler le lest ? Quelles hypothèses avez-vous faites ?"},
+     {t:"gallery",k:"physique.schemas",l:"Schémas annotés",hint:"Photographiez ou scannez vos schémas : forces (P, action de la main), G, pivot, bras de levier. Au moins 2."},
+   ]},
+  {id:"pistes", n:"4", title:"Pistes de conception", comp:"A",
+   intro:"Proposez au moins <b>deux pistes</b> différentes, avec un croquis chacune. Pour chaque piste, notez honnêtement les avantages et les inconvénients.",
+   fields:[
+     {t:"cards",k:"pistes.items",l:"Pistes",add:"Ajouter une piste",
+      sub:[{t:"text",k:"titre",l:"Nom de la piste"},{t:"area",k:"description",l:"Description et principe",rows:3},
+           {t:"area",k:"avantages",l:"Avantages",rows:2},{t:"area",k:"inconvenients",l:"Inconvénients",rows:2}]},
+   ]},
+  {id:"choix", n:"5", title:"Choix et justification", comp:"A",
+   intro:"Comparez vos pistes avec une <b>grille de décision</b> : chaque critère a un poids (1 à 3) et chaque piste une note (0 à 3). Le total ne décide pas à votre place : <b>justifiez</b> votre choix.",
+   fields:[{t:"decision"},{t:"area",k:"choix.justification",l:"Justification du choix",rows:6}]},
+  {id:"realisation", n:"6", title:"Réalisation", comp:"S",
+   intro:"Listez toutes les pièces (<b>nomenclature</b>) et documentez les étapes de fabrication avec des <b>photos</b>.",
+   fields:[
+     {t:"table",k:"realisation.nomenclature",l:"Nomenclature",add:"Ajouter une pièce",total:true,cols:[
+       {k:"piece",l:"Pièce",w:"24%"},{k:"materiau",l:"Matériau",w:"18%"},{k:"dimensions",l:"Dimensions (mm)",w:"22%"},{k:"quantite",l:"Quantité",w:"12%",num:true},{k:"masse",l:"Masse unitaire (g)",num:true}]},
+     {t:"cards",k:"realisation.etapes",l:"Étapes de fabrication",add:"Ajouter une étape",numbered:true,
+      sub:[{t:"text",k:"titre",l:"Étape"},{t:"area",k:"texte",l:"Ce que nous avons fait, outils, difficultés",rows:4}]},
+   ]},
+  {id:"essais", n:"7", title:"Essais et mesures", comp:"S",
+   intro:"Testez votre prototype comme un scientifique : décrivez le <b>protocole</b>, notez le résultat <b>attendu</b> (cahier des charges) et le résultat <b>mesuré</b>, puis concluez.",
+   fields:[
+     {t:"chute"},
+     {t:"table",k:"essais.tests",l:"Essais réalisés",add:"Ajouter un essai",cols:[
+       {k:"nom",l:"Essai",w:"16%"},{k:"protocole",l:"Protocole",area:true,w:"26%"},{k:"attendu",l:"Résultat attendu",w:"16%"},{k:"mesure",l:"Résultat mesuré",w:"16%"},{k:"conclusion",l:"Conclusion",area:true}]},
+     {t:"gallery",k:"essais.photos",l:"Photos des essais",hint:"Captures de vidéo, montage de mesure, comparaison avec / sans handycam…"},
+   ]},
+  {id:"synthese", n:"8", title:"Synthèse", comp:"S",
+   intro:"Prenez du recul : qu'est-ce qui fonctionne, qu'est-ce qui ne fonctionne pas, et pourquoi ? Reliez vos choix aux <b>notions de physique</b>.",
+   fields:[
+     {t:"row",items:[{t:"area",k:"synthese.ok",l:"Ce qui fonctionne",rows:5},{t:"area",k:"synthese.ko",l:"Ce qui ne fonctionne pas (encore)",rows:5}]},
+     {t:"area",k:"synthese.ameliorations",l:"Pistes d'amélioration",rows:4},
+     {t:"area",k:"synthese.notions",l:"Les notions de physique dans nos choix",rows:6,hint:"Ex. : « Nous avons placé le lest à … cm sous le pivot pour que G … ; les écrous permettent de … car M = F × d … »"},
+     {t:"table",k:"synthese.repartition",l:"Répartition du travail",add:"Ajouter un membre",cols:[{k:"membre",l:"Membre",w:"28%"},{k:"taches",l:"Tâches réalisées",area:true}]},
+   ]},
+];
+
+/* =========================================================================
+   Rendu de l'interface d'édition
+   ========================================================================= */
+let current = "garde";
+function renderNav(){
+  const nav=$("#nav");nav.innerHTML="";
+  SECTIONS.forEach(sec=>{
+    const p=sectionProgress(sec);
+    const a=el(`<a href="#${sec.id}" class="${sec.id===current?"on":""}"><span class="num">${sec.n}</span><span class="bar">${esc(sec.title)}${p==null?"":`<div class="prog"><i style="width:${p}%"></i></div>`}</span>${p==null?"":`<span class="pct">${p}%</span>`}</a>`);
+    a.onclick=e=>{e.preventDefault();show(sec.id)};nav.appendChild(a);
+  });
+  nav.appendChild(el(`<div class="sep">Avant de rendre</div>`));
+  const a=el(`<a href="#bilan" class="${current==="bilan"?"on":""}"><span class="num">✓</span><span class="bar">Auto-évaluation</span></a>`);
+  a.onclick=e=>{e.preventDefault();show("bilan")};nav.appendChild(a);
+}
+function sectionProgress(sec){
+  if(!sec.comp)return null;
+  const ids={recherche:["R1","R2","R3","R4","R5","R6","R7","R8"],analyse:["A1","A2","A3","A4"],physique:["A5","A6","A7","A8","A9"],pistes:["A11"],choix:["A12"],
+    realisation:["S1","S2"],essais:["S3","S4","S5"],synthese:["S6","S7","S8","S9"]}[sec.id];
+  const l=CRITERIA.filter(c=>ids.includes(c.id));
+  return Math.round(100*l.filter(c=>safe(c.f)).length/l.length);
+}
+function safe(f){try{return !!f(S)}catch(e){return false}}
+
+function show(id){current=id;location.hash=id;renderMain();renderNav();window.scrollTo(0,0)}
+
+function renderMain(){
+  const main=$("#main");
+  [...main.querySelectorAll("section")].forEach(s=>s.remove());
+  if(current==="bilan"){main.appendChild(renderBilan());return}
+  const sec=SECTIONS.find(s=>s.id===current)||SECTIONS[0];
+  const node=el(`<section class="sec on"><div class="sec-head"><span class="big">${sec.n}</span><h1>${esc(sec.title)}</h1></div><div class="intro">${sec.intro}</div></section>`);
+  sec.fields.forEach(f=>node.appendChild(renderField(f)));
+  const i=SECTIONS.indexOf(sec);
+  const navb=el(`<div style="display:flex;justify-content:space-between;margin-top:30px"></div>`);
+  if(i>0){const b=el(`<button class="btn line">← ${esc(SECTIONS[i-1].title)}</button>`);b.onclick=()=>show(SECTIONS[i-1].id);navb.appendChild(b)}else navb.appendChild(el("<span></span>"));
+  const nx=i<SECTIONS.length-1?SECTIONS[i+1]:null;
+  const b=el(`<button class="btn primary">${nx?esc(nx.title)+" →":"Auto-évaluation →"}</button>`);b.onclick=()=>show(nx?nx.id:"bilan");navb.appendChild(b);
+  node.appendChild(navb);
+  main.appendChild(node);
+  setTimeout(refreshLive);
+}
+
+function onEdit(){scheduleSave();refreshLive()}
+function refreshLive(){document.querySelectorAll("[data-live]").forEach(n=>LIVE[n.dataset.live](n));renderNavSoft()}
+function renderNavSoft(){clearTimeout(renderNavSoft.h);renderNavSoft.h=setTimeout(renderNav,400)}
+
+function renderField(f){
+  if(f.t==="row"||f.t==="row3"){const d=el(`<div class="${f.t}"></div>`);f.items.forEach(x=>d.appendChild(renderField(x)));return d}
+  if(f.t==="text"||f.t==="date"){
+    const d=el(`<div class="field"><label>${esc(f.l)}</label>${f.hint?`<div class="hint">${esc(f.hint)}</div>`:""}<input type="${f.t}"></div>`);
+    const i=$("input",d);i.value=getP(f.k)||"";if(f.ph)i.placeholder=f.ph;i.oninput=()=>{setP(f.k,i.value);onEdit()};return d;
+  }
+  if(f.t==="area"){
+    const d=el(`<div class="field"><label>${esc(f.l)}</label>${f.hint?`<div class="hint">${esc(f.hint)}</div>`:""}<textarea rows="${f.rows||4}"></textarea></div>`);
+    const i=$("textarea",d);i.value=getP(f.k)||"";if(f.ph)i.placeholder=f.ph;i.oninput=()=>{setP(f.k,i.value);onEdit()};return d;
+  }
+  if(f.t==="image"){
+    const d=el(`<div class="field"><div class="lab">${esc(f.l)}</div></div>`);d.appendChild(imageSlot(()=>getP(f.k),v=>setP(f.k,v)));return d;
+  }
+  if(f.t==="table")return renderTable(f);
+  if(f.t==="cards")return renderCards(f);
+  if(f.t==="gallery")return renderGallery(f);
+  if(f.t==="calcG")return renderCalcG();
+  if(f.t==="calcM")return renderCalcM();
+  if(f.t==="decision")return renderDecision();
+  if(f.t==="chute")return renderChute();
+  return el("<div></div>");
+}
+
+function imageSlot(get,set){
+  const d=el(`<div class="drop" tabindex="0" role="button" aria-label="Ajouter une image"></div>`);
+  const draw=()=>{const v=get();d.innerHTML=v?`<img alt=""><button class="rm" type="button">Retirer</button>`:`<span>Cliquer ou déposer une image<br>(photo, croquis scanné, capture)</span>`;
+    if(v){$("img",d).src=v;$(".rm",d).onclick=e=>{e.stopPropagation();set("");onEdit();draw()}}};
+  const take=async files=>{if(!files[0])return;try{set(await readImage(files[0]));onEdit();draw()}catch(e){toast(e.message)}};
+  d.onclick=async()=>take(await pickFiles(false));
+  d.onkeydown=async e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();take(await pickFiles(false))}};
+  dropZone(d,take);draw();return d;
+}
+function dropZone(node,cb){
+  node.addEventListener("dragover",e=>{e.preventDefault();node.classList.add("over")});
+  node.addEventListener("dragleave",()=>node.classList.remove("over"));
+  node.addEventListener("drop",e=>{e.preventDefault();node.classList.remove("over");cb([...e.dataTransfer.files])});
+}
+
+function renderTable(f){
+  const d=el(`<div class="field"><div class="lab">${esc(f.l)}</div>${f.hint?`<div class="hint">${esc(f.hint)}</div>`:""}</div>`);
+  const list=getP(f.k);
+  const t=el(`<table class="tbl"><thead><tr>${f.cols.map(c=>`<th${c.w?` style="width:${c.w}"`:""}>${esc(c.l)}</th>`).join("")}<th class="x"></th></tr></thead><tbody></tbody></table>`);
+  const tb=$("tbody",t);
+  list.forEach((row,ri)=>{
+    const tr=document.createElement("tr");
+    f.cols.forEach(c=>{
+      const td=document.createElement("td");let inp;
+      if(c.sel){inp=document.createElement("select");c.sel.forEach(o=>inp.add(new Option(o,o)));inp.value=row[c.k]||c.sel[0];if(!row[c.k])row[c.k]=c.sel[0]}
+      else if(c.area){inp=document.createElement("textarea");inp.rows=2}
+      else{inp=document.createElement("input");inp.type="text";if(c.num)inp.inputMode="decimal"}
+      if(!c.sel)inp.value=row[c.k]||"";
+      if(c.ph&&ri===0)inp.placeholder=c.ph;
+      inp.setAttribute("aria-label",c.l);
+      inp.oninput=inp.onchange=()=>{row[c.k]=inp.value;onEdit()};
+      td.appendChild(inp);tr.appendChild(td);
+    });
+    const tdx=el(`<td class="x"><button class="del" title="Supprimer la ligne" type="button">×</button></td>`);
+    $("button",tdx).onclick=()=>{list.splice(ri,1);onEdit();renderMain()};
+    tr.appendChild(tdx);tb.appendChild(tr);
+  });
+  if(f.total){
+    const tf=el(`<tfoot><tr><td colspan="${f.cols.length+1}" data-live="nomTotal"></td></tr></tfoot>`);t.appendChild(tf);
+  }
+  d.appendChild(t);
+  if(!f.max||list.length<f.max){
+    const b=el(`<button class="btn line small add" type="button">+ ${esc(f.add||"Ajouter")}</button>`);
+    b.onclick=()=>{const o={};f.cols.forEach(c=>o[c.k]="");list.push(o);onEdit();renderMain()};d.appendChild(b);
+  }
+  setTimeout(refreshLive);
+  return d;
+}
+
+function renderCards(f){
+  const d=el(`<div class="field"><div class="lab">${esc(f.l)}</div>${f.hint?`<div class="hint">${esc(f.hint)}</div>`:""}<div class="cards"></div></div>`);
+  const box=$(".cards",d);const list=getP(f.k);
+  list.forEach((item,i)=>{
+    const c=el(`<div class="card"><button class="del" title="Supprimer" type="button">×</button><div class="cgrid"><div></div><div></div></div></div>`);
+    $(".del",c).onclick=()=>{list.splice(i,1);onEdit();renderMain()};
+    const [left,right]=c.querySelectorAll(".cgrid > div");
+    if(f.numbered)left.appendChild(el(`<div style="font-family:var(--serif);font-size:26px;color:var(--wood);font-weight:700;margin-bottom:6px">${f.id||"Étape"} ${i+1}</div>`));
+    left.appendChild(imageSlot(()=>item.img,v=>item.img=v));
+    f.sub.forEach(s=>{
+      const fd=el(s.t==="text"?`<div class="field"><label>${esc(s.l)}</label><input type="text"></div>`:`<div class="field"><label>${esc(s.l)}</label><textarea rows="${s.rows||3}"></textarea></div>`);
+      const inp=$("input,textarea",fd);inp.value=item[s.k]||"";inp.oninput=()=>{item[s.k]=inp.value;onEdit()};right.appendChild(fd);
+    });
+    box.appendChild(c);
+  });
+  const b=el(`<button class="btn line small add" type="button">+ ${esc(f.add)}</button>`);
+  b.onclick=()=>{const o={img:""};f.sub.forEach(s=>o[s.k]="");list.push(o);onEdit();renderMain()};d.appendChild(b);
+  return d;
+}
+
+function renderGallery(f){
+  const d=el(`<div class="field"><div class="lab">${esc(f.l)}</div>${f.hint?`<div class="hint">${esc(f.hint)}</div>`:""}<div class="gallery"></div></div>`);
+  const g=$(".gallery",d);const list=getP(f.k);
+  list.forEach((it,i)=>{
+    const n=el(`<div class="gitem"><img alt=""><input type="text" placeholder="Légende (obligatoire pour la figure)"><button class="del" type="button" title="Supprimer">×</button></div>`);
+    $("img",n).src=it.img;const inp=$("input",n);inp.value=it.legende||"";inp.oninput=()=>{it.legende=inp.value;onEdit()};
+    $(".del",n).onclick=()=>{list.splice(i,1);onEdit();renderMain()};g.appendChild(n);
+  });
+  const add=el(`<div class="gadd" tabindex="0" role="button">+ Ajouter des images<br><small>clic ou glisser-déposer, plusieurs à la fois</small></div>`);
+  const take=async files=>{let n=0;for(const fl of files){try{list.push({img:await readImage(fl),legende:""});n++}catch(e){toast(e.message)}}if(n){onEdit();renderMain()}};
+  add.onclick=async()=>take(await pickFiles(true));dropZone(add,take);g.appendChild(add);
+  return d;
+}
+
+/* ---------- calculateurs ---------- */
+function renderCalcG(){
+  const d=el(`<div class="calc"><h3>Centre de gravité et stabilité</h3>
+    <p class="formula">x_G = Σ(m·x) / Σm &nbsp;·&nbsp; d = x_pivot − x_G &nbsp;·&nbsp; T = 2π √( I / (m·g·d) )</p>
+    <div class="hint">Positions mesurées sur un axe vertical orienté vers le haut, depuis une origine de votre choix (ex. : bas de la traverse). Indiquez le centre de chaque pièce.</div></div>`);
+  d.appendChild(renderTable({k:"physique.composants",l:"Composants",add:"Ajouter un composant",cols:[{k:"nom",l:"Composant",w:"45%"},{k:"masse",l:"Masse (g)",num:true,w:"25%"},{k:"pos",l:"Position x (cm)",num:true}]}));
+  const pv=renderField({t:"text",k:"physique.pivot",l:"Position du pivot x_pivot (cm)",hint:"Le point où la main ou le cardan tient l'appareil."});
+  $("input",pv).inputMode="decimal";$("input",pv).style.maxWidth="220px";d.appendChild(pv);
+  d.appendChild(el(`<div data-live="calcG"></div>`));
+  return d;
+}
+function renderCalcM(){
+  const d=el(`<div class="calc"><h3>Équilibrer un smartphone décalé (théorème des moments)</h3>
+    <p class="formula">F₁ × d₁ = F₂ × d₂ &nbsp;·&nbsp; F = m × g</p></div>`);
+  const r=el(`<div class="row"></div>`);r.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:12px";
+  [["physique.mPhone","Masse du smartphone (g)"],["physique.dPhone","Décalage d₁ de son centre (cm)"],["physique.mNut","Masse d'un écrou (g)"],["physique.dNut","Distance d₂ des écrous (cm)"]].forEach(([k,l])=>{
+    const f=renderField({t:"text",k,l});$("input",f).inputMode="decimal";r.appendChild(f)});
+  d.appendChild(r);d.appendChild(el(`<div data-live="calcM"></div>`));return d;
+}
+const LIVE={
+  calcG(n){
+    const c=calcG();
+    if(!c.ok){n.innerHTML=`<p class="hint">Renseignez au moins 3 composants avec leur masse et leur position.</p>`;return}
+    let h=`<div class="results"><div class="res"><b>${fmt(c.M,0)} g</b><span>masse totale</span></div><div class="res"><b>${fmt(c.P)} N</b><span>poids P = m × g</span></div><div class="res"><b>${fmt(c.xg)} cm</b><span>position de G</span></div>`;
+    if(c.hasPivot){
+      const cls=c.type==="stable"?"ok":c.type==="instable"?"bad":"";
+      h+=`<div class="res ${cls}"><b>${fmt(c.d)} cm</b><span>d : G ${c.d>=0?"sous":"au-dessus du"} le pivot</span></div><div class="res ${cls}"><b>${c.type}</b><span>type d'équilibre</span></div>`;
+      if(isFinite(c.T))h+=`<div class="res"><b>${fmt(c.T)} s</b><span>période T (masses ponctuelles, I ≈ ${fmt(c.I,4)} kg·m²)</span></div>`;
+    }
+    h+=`</div><div class="steps">${esc(stepsG(c))}</div>`;n.innerHTML=h;
+  },
+  calcM(n){
+    const c=calcM();
+    if(!c.ok){n.innerHTML=`<p class="hint">Renseignez les quatre valeurs.</p>`;return}
+    n.innerHTML=`<div class="results"><div class="res"><b>${fmt(c.M1,3)} N·m</b><span>moment du smartphone</span></div><div class="res"><b>${fmt(c.F2)} N</b><span>force F₂ nécessaire</span></div><div class="res"><b>${fmt(c.m2,0)} g</b><span>masse de lest</span></div><div class="res ok"><b>≈ ${Math.round(c.n)}</b><span>écrous (${fmt(c.n,1)} calculés)</span></div></div><div class="steps">${esc(stepsM(c))}</div>`;
+  },
+  nomTotal(n){
+    const t=S.realisation.nomenclature.reduce((a,r)=>{const q=num(r.quantite),m=num(r.masse);return a+(q>0&&m>0?q*m:0)},0);
+    n.textContent=`Masse totale estimée : ${fmt(t,0)} g`;
+  },
+  chute(n){const a=dropAvg();n.innerHTML=a?`<div class="res ${a>=2&&a<=3?"ok":""}" style="display:inline-block;min-width:200px"><b>${fmt(a)} s</b><span>moyenne (repère courant : 2 à 3 s)</span></div>`:""},
+};
+function stepsG(c){
+  const s=c.rows.map(r=>`${fmt(r.m,1)}×${fmt(r.x,1)}`).join(" + ");
+  let t=`x_G = (${s}) / ${fmt(c.M,1)} = ${fmt(c.xg)} cm`;
+  if(c.hasPivot){t+=`\nd = ${fmt(num(S.physique.pivot),2)} − (${fmt(c.xg)}) = ${fmt(c.d)} cm → équilibre ${c.type}`;
+    if(isFinite(c.T))t+=`\nT = 2π √(${fmt(c.I,4)} / (${fmt(c.M/1000,3)} × 9,81 × ${fmt(c.d/100,4)})) = ${fmt(c.T)} s`}
+  return t;
+}
+function stepsM(c){
+  const p=S.physique;
+  return `F₁ = ${fmt(num(p.mPhone)/1000,3)} × 9,81 = ${fmt(c.F1,3)} N\nM₁ = F₁ × d₁ = ${fmt(c.F1,3)} × ${fmt(num(p.dPhone)/100,3)} = ${fmt(c.M1,4)} N·m\nF₂ = M₁ / d₂ = ${fmt(c.M1,4)} / ${fmt(num(p.dNut)/100,3)} = ${fmt(c.F2,3)} N  →  m = ${fmt(c.m2,1)} g  →  ${fmt(c.n,1)} écrous de ${fmt(num(p.mNut),1)} g`;
+}
+function renderChute(){
+  const d=el(`<div class="calc"><h3>Temps de chute mesuré</h3><p class="hint">Tenez la handycam par le pivot, inclinez-la à l'horizontale, lâchez et chronométrez le retour à la verticale. Trois mesures.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"></div><div data-live="chute" style="margin-top:12px"></div></div>`);
+  const g=d.querySelector("div[style]");
+  [0,1,2].forEach(i=>{const f=el(`<div class="field"><label>Mesure ${i+1} (s)</label><input type="text" inputmode="decimal"></div>`);const inp=$("input",f);inp.value=S.essais.chute[i]||"";inp.oninput=()=>{S.essais.chute[i]=inp.value;onEdit()};g.appendChild(f)});
+  return d;
+}
+function renderDecision(){
+  const d=el(`<div class="field"><div class="lab">Grille de décision</div><div class="hint">Les colonnes reprennent les pistes de la section 4.</div></div>`);
+  d.appendChild(renderDecisionTable());
+  const b=el(`<button class="btn line small add" type="button">+ Ajouter un critère</button>`);
+  b.onclick=()=>{S.choix.criteres.push({nom:"",poids:"1",notes:[]});onEdit();renderMain()};d.appendChild(b);return d;
+}
+function decisionTotals(){
+  const P=S.pistes.items;return P.map((_,j)=>S.choix.criteres.reduce((a,c)=>{const w=num(c.poids),v=num((c.notes||[])[j]);return a+(w>0&&v>=0?w*v:0)},0));
+}
+function renderDecisionTable(){
+  const P=S.pistes.items;
+  const t=el(`<table class="tbl"><thead><tr><th style="width:30%">Critère</th><th style="width:10%">Poids</th>${P.map((p,j)=>`<th>${esc(p.titre||"Piste "+(j+1))}</th>`).join("")}<th class="x"></th></tr></thead><tbody></tbody><tfoot><tr><td colspan="2">Total pondéré</td>${P.map(()=>"<td></td>").join("")}<td></td></tr></tfoot></table>`);
+  const tb=$("tbody",t);
+  const totals=()=>{const T=decisionTotals(),mx=Math.max(...T);[...t.querySelectorAll("tfoot td")].slice(1,1+P.length).forEach((td,j)=>{td.textContent=fmt(T[j],1);td.style.color=T[j]===mx&&mx>0?"var(--green)":""})};
+  S.choix.criteres.forEach((c,i)=>{
+    c.notes=c.notes||[];
+    const tr=document.createElement("tr");
+    const a=el(`<td><input type="text" aria-label="Critère"></td>`);$("input",a).value=c.nom;$("input",a).oninput=e=>{c.nom=e.target.value;onEdit()};tr.appendChild(a);
+    const w=el(`<td><select aria-label="Poids"><option>1</option><option>2</option><option>3</option></select></td>`);$("select",w).value=c.poids||"1";$("select",w).onchange=e=>{c.poids=e.target.value;onEdit();totals()};tr.appendChild(w);
+    P.forEach((_,j)=>{const td=el(`<td><select aria-label="Note"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option></select></td>`);
+      $("select",td).value=c.notes[j]??"";$("select",td).onchange=e=>{c.notes[j]=e.target.value;onEdit();totals()};tr.appendChild(td)});
+    const x=el(`<td class="x"><button class="del" type="button" title="Supprimer">×</button></td>`);$("button",x).onclick=()=>{S.choix.criteres.splice(i,1);onEdit();renderMain()};tr.appendChild(x);
+    tb.appendChild(tr);
+  });
+  totals();return t;
+}
+
+/* ---------- auto-évaluation ---------- */
+function renderBilan(){
+  const node=el(`<section class="sec on"><div class="sec-head"><span class="big">✓</span><h1>Auto-évaluation</h1></div>
+    <div class="intro">Cette liste reprend <b>exactement les critères de la grille d'évaluation</b>. Une coche verte signifie que l'élément semble présent : l'enseignant vérifie ensuite la <b>qualité</b>. Les critères en jaune sont appréciés uniquement par l'enseignant.</div></section>`);
+  ["R","A","S"].forEach(k=>{
+    const l=CRITERIA.filter(c=>c.c===k);const auto=l.filter(c=>!c.man);const ok=auto.filter(c=>safe(c.f)).length;
+    const b=el(`<div class="check"><h3 style="display:flex">${esc(COMP[k])}<span class="score">${ok} / ${auto.length}</span></h3><ul></ul></div>`);
+    l.forEach(c=>{const st=c.man?"man":safe(c.f)?"ok":"";$("ul",b).appendChild(el(`<li class="${st}"><span class="ic">${c.man?"?":st?"✓":""}</span><code>${c.id}</code><span>${esc(c.t)}</span></li>`))});
+    node.appendChild(b);
+  });
+  const p=el(`<button class="btn primary">Générer le PDF</button>`);p.onclick=doPrint;node.appendChild(p);
+  return node;
+}
+
+/* =========================================================================
+   Sauvegarde
+   ========================================================================= */
+function scheduleSave(){$("#status").textContent="Modifications…";clearTimeout(scheduleSave.h);scheduleSave.h=setTimeout(saveLocal,700)}
+function saveLocal(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));$("#status").textContent="Sauvegardé dans ce navigateur";$("#warn").classList.remove("on")}
+  catch(e){$("#status").textContent="Non sauvegardé";const w=$("#warn");w.textContent="La sauvegarde automatique est impossible (navigateur en mode privé ou dossier trop lourd). Pensez à cliquer régulièrement sur « Enregistrer » pour télécharger votre dossier.";w.classList.add("on")}
+}
+function loadLocal(){try{const t=localStorage.getItem(KEY);if(t){S=deepMerge(blank(),JSON.parse(t));$("#status").textContent="Dossier repris"}}catch(e){}}
+function slug(t){return (t||"groupe").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"groupe"}
+$("#bSave").onclick=()=>{
+  const blob=new Blob([JSON.stringify(S)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`dossier-handycam-${slug(S.garde.groupe||S.garde.concept)}.json`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Fichier téléchargé");
+};
+$("#bOpen").onclick=()=>$("#fOpen").click();
+$("#fOpen").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const fr=new FileReader();
+  fr.onload=()=>{try{S=deepMerge(blank(),JSON.parse(fr.result));saveLocal();show("garde");toast("Dossier ouvert")}catch(err){toast("Fichier non reconnu")}};
+  fr.readAsText(f);e.target.value="";
+};
+$("#bNew").onclick=()=>{if(window.confirm("Vider le dossier ? Pensez à l'enregistrer avant si besoin.")){S=blank();saveLocal();show("garde")}};
+
+/* =========================================================================
+   Version imprimable (PDF)
+   ========================================================================= */
+let FIG=0;
+const para=t=>len(t)?String(t).trim().split(/\n{2,}|\n/).map(l=>`<p>${esc(l)}</p>`).join(""):`<p class="empty">Non renseigné.</p>`;
+const figure=(src,cap)=>`<figure><img src="${src}" alt="${esc(cap||"")}"><figcaption>Figure ${++FIG}${cap?" — "+esc(cap):""}</figcaption></figure>`;
+function ptable(cols,rows){
+  const r=rows.filter(x=>cols.some(c=>len(x[c.k])));
+  if(!r.length)return `<p class="empty">Non renseigné.</p>`;
+  return `<table class="ptbl"><thead><tr>${cols.map(c=>`<th${c.w?` style="width:${c.w}"`:""}>${esc(c.l)}</th>`).join("")}</tr></thead><tbody>${r.map(x=>`<tr>${cols.map(c=>`<td>${esc(x[c.k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function pgal(list){const l=list.filter(x=>x.img);if(!l.length)return `<p class="empty">Aucune image.</p>`;return `<div class="pgal${l.length===1?" one":""}">${l.map(x=>figure(x.img,x.legende)).join("")}</div>`}
+function pcards(list,titleKey,fields,label){
+  const l=list.filter(x=>len(x[titleKey])||x.img||fields.some(f=>len(x[f[0]])));
+  if(!l.length)return `<p class="empty">Non renseigné.</p>`;
+  return l.map((x,i)=>`<div class="pcard${x.img?"":" noimg"}">${x.img?figure(x.img,x[titleKey]):""}<div><h3>${label?esc(label)+" "+(i+1)+" — ":""}${esc(x[titleKey]||"")}</h3>${fields.map(([k,l])=>len(x[k])?`<p><span class="lbl">${esc(l)} : </span>${esc(x[k]).replace(/\n/g,"<br>")}</p>`:"").join("")}</div></div>`).join("");
+}
+function buildPrint(){
+  FIG=0;const g=S.garde;const P=[];
+  const membres=g.membres.map(m=>m.nom).filter(Boolean);
+  P.push(`<div class="cover p-page"><div class="k">${esc(g.classe)}</div><div class="t">${esc(g.projet||"Handycam")}</div><div class="s">${esc(g.concept)}</div>
+    <div class="img">${g.img?`<img src="${g.img}" alt="${esc(g.legende)}">`:""}</div>${g.legende?`<p style="text-align:center;font-style:italic;color:#5d5149">${esc(g.legende)}</p>`:""}
+    <div class="who"><div><b>${esc(g.groupe||"Groupe")}</b><br>${membres.map(esc).join("<br>")||"—"}</div><div style="text-align:right">${g.date?new Date(g.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):""}</div></div></div>`);
+  P.push(`<div class="p-page"><h1>Sommaire</h1><div class="toc">${SECTIONS.slice(1).map(s=>`<div><b>${s.n}</b>${esc(s.title)}</div>`).join("")}</div></div>`);
+  const sec=(n,t,body)=>P.push(`<div class="p-sec"><h1><span class="n">${n}</span>${esc(t)}</h1>${body}</div>`);
+  const r=S.recherche;
+  sec(1,"Recherche documentaire",`<h2>Sources consultées</h2>${ptable([{k:"type",l:"Type",w:"12%"},{k:"titre",l:"Titre",w:"22%"},{k:"auteur",l:"Auteur",w:"15%"},{k:"date",l:"Date",w:"9%"},{k:"lien",l:"Lien / référence",w:"20%"},{k:"apport",l:"Ce que nous en retenons"}],r.sources.map(x=>x.titre?x:{...x,type:""}))}
+    <h2>Produits existants</h2>${pcards(r.bench,"nom",[["principe","Principe"],["forts","Points forts"],["faibles","Points faibles"]])}
+    <h2>Synthèse de la recherche</h2><div class="box">${para(r.synthese)}</div>`);
+  const a=S.analyse;
+  sec(2,"Analyse du besoin",`<h2>Problématique</h2><div class="box">${para(a.probleme)}</div><h2>Utilisateur et contexte d'usage</h2>${para(a.usage)}
+    <h2>Cahier des charges</h2>${ptable([{k:"fonction",l:"Fonction",w:"40%"},{k:"critere",l:"Critère",w:"32%"},{k:"niveau",l:"Niveau"}],a.cdc)}`);
+  const c=calcG(),m=calcM(),ph=S.physique;
+  let calc=`<h2>Centre de gravité et stabilité</h2>${ptable([{k:"nom",l:"Composant",w:"50%"},{k:"masse",l:"Masse (g)",w:"25%"},{k:"pos",l:"Position x (cm)"}],ph.composants)}`;
+  if(c.ok)calc+=`<div class="box"><p><span class="lbl">Masse totale :</span> ${fmt(c.M,0)} g — <span class="lbl">poids :</span> ${fmt(c.P)} N — <span class="lbl">position de G :</span> x_G = ${fmt(c.xg)} cm</p>${c.hasPivot?`<p><span class="lbl">Pivot :</span> ${fmt(num(ph.pivot))} cm — <span class="lbl">d :</span> ${fmt(c.d)} cm — <span class="lbl">équilibre ${esc(c.type)}</span>${isFinite(c.T)?` — <span class="lbl">période estimée :</span> T ≈ ${fmt(c.T)} s`:""}</p>`:""}<p style="font-family:Consolas,monospace;font-size:9pt;white-space:pre-wrap">${esc(stepsG(c))}</p></div>`;
+  if(m.ok)calc+=`<h2>Équilibrage par les moments</h2><div class="box"><p>Smartphone de ${fmt(num(ph.mPhone))} g décalé de ${fmt(num(ph.dPhone))} cm ; écrous de ${fmt(num(ph.mNut))} g placés à ${fmt(num(ph.dNut))} cm de l'axe.</p><p style="font-family:Consolas,monospace;font-size:9pt;white-space:pre-wrap">${esc(stepsM(m))}</p><p><span class="lbl">Résultat :</span> environ ${Math.round(m.n)} écrous.</p></div>`;
+  sec(3,"Analyse physique",`${calc}<h2>Explications</h2>${para(ph.explication)}<h2>Schémas annotés</h2>${pgal(ph.schemas)}`);
+  sec(4,"Pistes de conception",pcards(S.pistes.items,"titre",[["description","Principe"],["avantages","Avantages"],["inconvenients","Inconvénients"]],"Piste"));
+  const T=decisionTotals(),mx=Math.max(0,...T),PI=S.pistes.items;
+  const crit=S.choix.criteres.filter(x=>x.nom);
+  const grid=crit.length?`<table class="ptbl"><thead><tr><th>Critère</th><th>Poids</th>${PI.map((p,j)=>`<th>${esc(p.titre||"Piste "+(j+1))}</th>`).join("")}</tr></thead><tbody>${crit.map(x=>`<tr><td>${esc(x.nom)}</td><td>${esc(x.poids)}</td>${PI.map((_,j)=>`<td>${esc((x.notes||[])[j]??"")}</td>`).join("")}</tr>`).join("")}<tr><td colspan="2"><b>Total pondéré</b></td>${T.map(v=>`<td class="${v===mx&&mx>0?"best":""}">${fmt(v,1)}</td>`).join("")}</tr></tbody></table>`:`<p class="empty">Non renseigné.</p>`;
+  sec(5,"Choix et justification",`<h2>Grille de décision</h2>${grid}<h2>Justification</h2>${para(S.choix.justification)}`);
+  const re=S.realisation,tot=re.nomenclature.reduce((a2,x)=>{const q=num(x.quantite),mm=num(x.masse);return a2+(q>0&&mm>0?q*mm:0)},0);
+  sec(6,"Réalisation",`<h2>Nomenclature</h2>${ptable([{k:"piece",l:"Pièce",w:"24%"},{k:"materiau",l:"Matériau",w:"18%"},{k:"dimensions",l:"Dimensions (mm)",w:"22%"},{k:"quantite",l:"Qté",w:"10%"},{k:"masse",l:"Masse unit. (g)"}],re.nomenclature)}${tot?`<p><span class="lbl">Masse totale estimée :</span> ${fmt(tot,0)} g</p>`:""}
+    <h2>Étapes de fabrication</h2>${pcards(re.etapes,"titre",[["texte","Description"]],"Étape")}`);
+  const es=S.essais,av=dropAvg();
+  sec(7,"Essais et mesures",`${av?`<h2>Temps de chute</h2><div class="box"><p>Mesures : ${es.chute.filter(x=>num(x)>0).map(x=>fmt(num(x))+" s").join(" ; ")} — <span class="lbl">moyenne : ${fmt(av)} s</span> (repère courant : 2 à 3 s)</p></div>`:""}
+    <h2>Essais réalisés</h2>${ptable([{k:"nom",l:"Essai",w:"15%"},{k:"protocole",l:"Protocole",w:"27%"},{k:"attendu",l:"Attendu",w:"15%"},{k:"mesure",l:"Mesuré",w:"15%"},{k:"conclusion",l:"Conclusion"}],es.tests)}
+    <h2>Photos des essais</h2>${pgal(es.photos)}`);
+  const sy=S.synthese;
+  sec(8,"Synthèse",`<h2>Ce qui fonctionne</h2>${para(sy.ok)}<h2>Ce qui ne fonctionne pas (encore)</h2>${para(sy.ko)}<h2>Pistes d'amélioration</h2>${para(sy.ameliorations)}
+    <h2>Les notions de physique dans nos choix</h2><div class="box">${para(sy.notions)}</div><h2>Répartition du travail</h2>${ptable([{k:"membre",l:"Membre",w:"28%"},{k:"taches",l:"Tâches réalisées"}],sy.repartition)}`);
+  $("#print").innerHTML=P.join("");
+}
+function doPrint(){
+  buildPrint();
+  const imgs=[...document.querySelectorAll("#print img")];
+  Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>window.print());
+}
+$("#bPrint").onclick=doPrint;
+window.addEventListener("beforeprint",buildPrint);
+
+/* hauteur automatique des zones de texte dans les tableaux */
+function grow(t){t.style.height="auto";t.style.height=Math.max(38,t.scrollHeight+2)+"px"}
+document.addEventListener("input",e=>{if(e.target.matches(".tbl textarea"))grow(e.target)});
+new MutationObserver(()=>document.querySelectorAll(".tbl textarea").forEach(t=>{if(!t.dataset.g){t.dataset.g=1;requestAnimationFrame(()=>grow(t))}})).observe(document.getElementById("main"),{childList:true,subtree:true});
+
+/* ---------- démarrage ---------- */
+loadLocal();
+const h=location.hash.slice(1);if(h&&(SECTIONS.some(s=>s.id===h)||h==="bilan"))current=h;
+renderNav();renderMain();
+if($("#status").textContent==="—")$("#status").textContent="Nouveau dossier";
+</script>
+</body>
+</html>
